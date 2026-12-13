@@ -89,7 +89,7 @@ echo "✅ Bundle macOS généré avec succès : dist/AutoShorts Studio.app ($APP
 if [[ "$CREATE_DMG" -eq 1 ]]; then
     echo "💿 Création de l'image disque installable (.dmg) compressée UDZO..."
     DMG_STAGE="$(mktemp -d "${TMPDIR:-/tmp}/autoshorts_dmg.XXXXXX")"
-    RAW_DMG="${DMG_STAGE}/raw.dmg"
+    RAW_DMG="${DMG_STAGE}_raw.dmg"
     trap 'rm -rf "$DMG_STAGE"' EXIT
     cp -R "dist/AutoShorts Studio.app" "$DMG_STAGE/"
     ln -s /Applications "$DMG_STAGE/Applications"
