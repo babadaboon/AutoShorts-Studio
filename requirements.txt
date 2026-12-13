@@ -1,0 +1,23 @@
+# --- AutoShorts Studio — Dépendances exclusives macOS Apple Silicon (Python 3.12 ARM64) ---
+
+# --- Réseau, APIs (Gemini, Pexels, ElevenLabs) & Téléchargement ---
+requests==2.32.3
+yt-dlp>=2026.10.26
+google-genai==0.3.0
+certifi>=2024.8.30
+
+# --- Sécurité & Stockage Local Chiffré (Clés API BYOK) ---
+cryptography==43.0.3
+pydantic==2.9.2
+
+# --- Transcription & Sous-titres (CTranslate2 int8 optimisé RAM unifiée 8 Go / 16 Go) ---
+faster-whisper==1.0.3
+
+# --- Synthèse Vocale (Kokoro ONNX Local & Edge Neural) ---
+kokoro-onnx==0.3.6
+soundfile==0.12.1
+edge-tts==6.1.17
+numpy>=2.0.2
+
+# --- Packaging macOS (.app / .dmg) ---
+pyinstaller==6.11.1

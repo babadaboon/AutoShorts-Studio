@@ -1,0 +1,42 @@
+name: Build macOS Apple Silicon (.app & .dmg)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-macos:
+    name: Build macOS Apple Silicon (ARM64)
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 (ARM64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg (Homebrew ARM64)
+        run: brew install ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+
+      - name: Build .app and .dmg
+        run: |
+          chmod +x build_mac.sh
+          ./build_mac.sh --dmg
+
+      - name: Upload macOS DMG Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoShorts-Studio-macOS-ARM64
+          path: dist/AutoShorts-Studio-macOS-ARM64.dmg

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoShorts Studio</title>
+  <link rel="stylesheet" href="/static/theme.css" />
+  <link rel="stylesheet" href="/static/layout.css" />
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- ============ Barre latérale ============ -->
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="sidebar-main">
+      <div class="brand">
+        <div class="brand-titles">
+          <span class="brand-name">AutoShorts Studio</span>
+          <span class="brand-sub" id="sidebarHwBadge">macOS</span>
+        </div>
+        <button class="btn btn-ghost btn-icon" onclick="toggleSidebar()" title="Barre latérale (⌘B)">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+        </button>
+      </div>
+
+      <div class="section-label">Espace de travail</div>
+      <nav class="nav-list">
+        <button class="nav-btn" id="nav-dashboard" onclick="switchView('dashboard')">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span class="nav-label">Tableau de bord</span>
+        </button>
+        <button class="nav-btn" id="nav-projects" onclick="switchView('projects')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span class="nav-label">Projets</span>
+          <span class="nav-badge" id="navProjectsCount">0</span>
+        </button>
+        <button class="nav-btn active" id="nav-editor" onclick="switchView('editor')">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>
+          <span class="nav-label">Éditeur 9:16</span>
+        </button>
+        <button class="nav-btn" id="nav-ai" onclick="switchView('ai')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+          <span class="nav-label">Génération</span>
+        </button>
+        <button class="nav-btn" id="nav-settings" onclick="switchView('settings')">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--bg-base)"/><circle cx="15" cy="17" r="2" fill="var(--bg-base)"/></svg>
+          <span class="nav-label">Réglages</span>
+        </button>
+      </nav>
+
+      <div class="recents-wrap">
+        <div class="section-label">Récents</div>
+        <div class="recents-list" id="sidebarRecentsList"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <a class="donate-link" href="https://paypal.me/BasileBergsma" target="_blank" rel="noopener noreferrer" title="Soutenir le projet open source">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M17 10h1a3 3 0 0 1 0 6h-1"/></svg>
+        <span class="donate-text">Soutenir le projet</span>
+      </a>
+      <button class="btn btn-ghost btn-icon" onclick="revealOutputFolder()" title="Ouvrir le dossier des exports">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ Zone centrale ============ -->
+  <main class="workspace">
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <span class="crumb-title" id="activeClipTitle">Aucun média sélectionné</span>
+        <span class="pill" id="activeClipSpecs">1080×1920</span>
+        <span class="pill" id="activeClipMonetizable" style="display:none;"></span>
+      </div>
+      <div class="seg" role="tablist" aria-label="Mode de travail">
+        <button class="seg-btn active" id="topTabEditor" onclick="switchView('editor')">Éditeur</button>
+        <button class="seg-btn" id="topTabAi" onclick="switchView('ai')">Génération</button>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-secondary" onclick="importLocalSourceVideo()">Importer</button>
+        <button class="btn btn-ghost" onclick="openUrlImportModal()">Depuis une URL</button>
+        <button class="btn btn-ghost btn-icon" onclick="toggleInspector()" title="Inspecteur">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== Éditeur ===== -->
+    <section class="view active" id="view-editor">
+      <div class="stage">
+        <div class="stage-pills">
+          <button class="btn btn-secondary active" id="btnAspect916" onclick="setPreviewAspectMode('9:16')">9:16</button>
+          <button class="btn btn-secondary" id="btnAspectSource" onclick="setPreviewAspectMode('source')">Source</button>
+          <button class="btn btn-secondary" id="btnToggleGuides" onclick="toggleSafeGuides()">Repères</button>
+        </div>
+
+        <div class="preview-frame" id="previewFrameWrap" title="Glisser pour recadrer le sujet">
+          <video id="mainVideoPlayer" playsinline preload="metadata"></video>
+          <div class="guides" id="safeGuidesOverlay"><div class="guide-caption">Zone de sous-titres</div></div>
+          <div class="stage-empty" id="stageEmptyState">
+            <div class="stage-empty-title">Aucune vidéo chargée</div>
+            <div>Importez un fichier, collez une URL ou choisissez un média ci-dessous.</div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="btn btn-primary" onclick="importLocalSourceVideo()">Importer un fichier</button>
+              <button class="btn btn-secondary" onclick="switchView('ai')">Générer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud">
+          <button class="btn btn-ghost btn-icon" onclick="seekRelativeFrames(-1)" title="Image précédente (←)">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+          </button>
+          <button class="btn btn-primary btn-icon" id="btnPlayPause" onclick="togglePlayPause()" title="Lecture / Pause (Espace)">
+            <svg class="ico" id="icoPlayPause" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-icon" onclick="seekRelativeFrames(1)" title="Image suivante (→)">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+          <span class="hud-sep"></span>
+          <span class="hud-timecode"><span id="tcCurrent">00:00.00</span><span class="dim"> / </span><span class="dim" id="tcTotal">00:00.00</span></span>
+          <span class="hud-sep"></span>
+          <button class="btn btn-ghost mono" onclick="setTrimInAtPlayhead()" title="Point d'entrée (I)">[ In</button>
+          <button class="btn btn-ghost mono" onclick="setTrimOutAtPlayhead()" title="Point de sortie (O)">Out ]</button>
+          <button class="btn btn-ghost btn-icon" id="btnLoopSegment" onclick="toggleLoopSegment()" title="Boucler sur la sélection">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="17 2 21 6 17 10"/><path d="M3 12V10a4 4 0 0 1 4-4h14"/><polyline points="7 22 3 18 7 14"/><path d="M21 12v2a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-icon" id="btnMute" onclick="toggleMute()" title="Son (M)">
+            <svg class="ico" id="icoVolume" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="strip">
+        <div class="strip-head">
+          <span class="strip-title">Sources et rendus</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-secondary" style="height:22px; padding:0 8px;" id="stripFilterAll" onclick="setStripFilter('all')">Tous</button>
+            <button class="btn btn-ghost" style="height:22px; padding:0 8px;" id="stripFilterSources" onclick="setStripFilter('source')">Sources</button>
+            <button class="btn btn-ghost" style="height:22px; padding:0 8px;" id="stripFilterOutputs" onclick="setStripFilter('outputs')">Shorts</button>
+          </div>
+        </div>
+        <div class="strip-cards" id="sourceStripCards"></div>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-bar">
+          <div class="timeline-bar-group">
+            <span class="tl-kv">Entrée <strong id="tlInReadout">00:00.0</strong></span>
+            <span class="tl-kv">Sortie <strong id="tlOutReadout">00:00.0</strong></span>
+            <span class="tl-kv">Durée <strong id="tlDurReadout">0.0s</strong></span>
+          </div>
+          <div class="timeline-bar-group">
+            <button class="btn btn-ghost" style="height:22px;" onclick="selectPresetMonetizableWindow()">Calibrer 63 s</button>
+            <button class="btn btn-ghost" style="height:22px;" onclick="resetTrimFullClip()">Clip complet</button>
+          </div>
+        </div>
+        <div class="track" id="timelineTrackArea">
+          <div class="ruler" id="timelineRuler"></div>
+          <div class="filmstrip" id="filmstripLane"></div>
+          <div id="timelineCutMarkers"></div>
+          <div class="audio-lane" id="timelineAudioLane">Audio stéréo 48 kHz</div>
+          <div class="trim-shade-left" id="trimShadeLeft"></div>
+          <div class="trim-shade-right" id="trimShadeRight"></div>
+          <div class="trim-bracket" id="trimBracket"></div>
+          <div class="trim-handle in-handle" id="trimHandleIn" title="Point d'entrée"></div>
+          <div class="trim-handle out-handle" id="trimHandleOut" title="Point de sortie"></div>
+          <div class="playhead-line" id="playheadLine" style="left:0%;"><div class="playhead-cap"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Génération ===== -->
+    <section class="view" id="view-ai">
+      <div class="scroll">
+        <div class="page-head">
+          <div>
+            <div class="page-title">Génération depuis un sujet ou un script</div>
+            <div class="page-sub">Script multi-scènes, voix off, B-rolls, mixage et sous-titres.</div>
+          </div>
+          <span class="pill state-pill" id="aiWorkflowStatePill" data-state="ready">Prêt</span>
+        </div>
+
+        <div class="panel">
+          <div class="row">
+            <label class="panel-title" for="ideaInput">Sujet ou script de narration</label>
+            <button class="btn btn-secondary" id="btnDraftScript" onclick="generateDraftScript()">Rédiger un brouillon (Gemini)</button>
+          </div>
+          <textarea id="ideaInput" class="prompt" placeholder="Décrivez votre sujet ou collez votre script…" oninput="updatePromptWordMetrics()">Pourquoi 99 % des créateurs abandonnent avant leur 30e vidéo et comment automatiser sa production de Shorts.</textarea>
+          <div class="prompt-metrics"><span id="promptWordCount">0 mot</span><span id="promptDurationEstimate"></span></div>
+        </div>
+
+        <div class="cards-2">
+          <div class="panel">
+            <div class="panel-title">Voix et langue</div>
+            <div class="field">
+              <label class="label" for="ttsSelect">Moteur de voix off</label>
+              <select id="ttsSelect">
+                <option value="kokoro_local">Kokoro ONNX (local)</option>
+                <option value="edge_tts">Edge Neural</option>
+                <option value="elevenlabs">ElevenLabs (clé API)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="langSelect">Langue</label>
+              <select id="langSelect"><option value="fr-fr">Français</option><option value="en-us">English</option></select>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Montage</div>
+            <div class="row"><div><div class="row-title">Durée supérieure à 1 minute</div><div class="row-sub">Garantit 62 à 68 s</div></div>
+              <input type="checkbox" id="monetizationToggleB" checked onchange="syncMonetizationToggles(this.checked)" /></div>
+            <div class="row"><div><div class="row-title">Texte exact, sans réécriture</div><div class="row-sub">Lit le script tel quel</div></div>
+              <input type="checkbox" id="rawScriptToggle" onchange="updatePromptWordMetrics()" /></div>
+            <div class="row"><div><div class="row-title">B-rolls personnalisés</div><div class="row-sub" id="brollStatusText">Automatique</div></div>
+              <div style="display:flex; gap:4px;">
+                <button class="btn btn-ghost" id="btnClearBrolls" style="display:none;" onclick="clearNativeFiles('brolls')">Réinitialiser</button>
+                <button class="btn btn-secondary" onclick="pickNativeFiles('brolls')">Choisir…</button>
+              </div></div>
+          </div>
+        </div>
+
+        <div class="panel" style="flex-direction:row; align-items:center; justify-content:space-between;">
+          <div>
+            <div class="row-title">MP4 1080×1920 · 60 i/s · sous-titres .ASS</div>
+            <div class="row-sub" id="aiJobLiveStep">Aucun traitement en cours.</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" id="btnCancelAiJob" style="display:none;" onclick="cancelCurrentGeneration()">Annuler</button>
+            <button class="btn btn-primary" id="btnPrimaryCreate" onclick="triggerPipelineB()">Générer le Short</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Tableau de bord ===== -->
+    <section class="view" id="view-dashboard">
+      <div class="scroll">
+        <div class="cards-2">
+          <div class="panel">
+            <div class="panel-title">Génération</div>
+            <div class="row-title">Créer un Short depuis une idée</div>
+            <div class="row-sub">Script, voix off, B-rolls, effets sonores et sous-titres.</div>
+            <div><button class="btn btn-primary" onclick="switchView('ai')">Ouvrir la génération</button></div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Éditeur</div>
+            <div class="row-title">Recadrer une vidéo existante en 9:16</div>
+            <div class="row-sub">Importez un fichier ou une URL, recadrez, ou lancez le montage automatique.</div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" onclick="switchView('editor')">Ouvrir l'éditeur</button>
+              <button class="btn btn-ghost" onclick="importLocalSourceVideo()">Importer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Système</div>
+          <div class="cards-2" id="dashboardSysGrid">
+            <div class="field"><span class="label">Puce et mémoire</span><span class="pill" id="sysPlatformLabel">—</span></div>
+            <div class="field"><span class="label">Profil mémoire</span><span class="pill" id="sysMemProfileLabel">—</span></div>
+            <div class="field"><span class="label">Encodeur</span><span class="pill" id="sysEncoderLabel">—</span></div>
+            <div class="field"><span class="label">FFmpeg</span><span class="pill" id="sysFfmpegLabel">—</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="row"><span class="panel-title">Derniers Shorts</span><button class="btn btn-ghost" onclick="switchView('projects')">Tout afficher</button></div>
+          <div class="media-grid" id="dashboardRecentGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Projets ===== -->
+    <section class="view" id="view-projects">
+      <div class="scroll">
+        <div class="page-head">
+          <div><div class="page-title">Projets</div><div class="page-sub">Cliquez sur un média pour l'ouvrir dans l'éditeur.</div></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" onclick="refreshLibrary()">Actualiser</button>
+            <button class="btn btn-ghost" onclick="revealOutputFolder()">Afficher dans le Finder</button>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-title">Shorts exportés</div><div class="media-grid" id="projectsOutputsGrid"></div></div>
+        <div class="panel"><div class="panel-title">Sources importées</div><div class="media-grid" id="projectsSourcesGrid"></div></div>
+      </div>
+    </section>
+
+    <!-- ===== Réglages ===== -->
+    <section class="view" id="view-settings">
+      <div class="scroll">
+        <div class="panel">
+          <div class="panel-title">Clés API (chiffrées localement)</div>
+          <div class="cards-2">
+            <div class="field"><label class="label" for="keyGemini"><span>Google Gemini</span><span>Scripts</span></label><input type="password" id="keyGemini" placeholder="AIzaSy…" /></div>
+            <div class="field"><label class="label" for="keyPexels"><span>Pexels</span><span>Optionnel</span></label><input type="password" id="keyPexels" /></div>
+            <div class="field"><label class="label" for="keyEleven"><span>ElevenLabs</span><span>Optionnel</span></label><input type="password" id="keyEleven" placeholder="sk_…" /></div>
+            <div class="field"><label class="label" for="keyOpenai"><span>OpenAI</span><span>Optionnel</span></label><input type="password" id="keyOpenai" placeholder="sk-…" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Transcription et matériel</div>
+          <div class="grid-3">
+            <div class="field"><label class="label" for="cfgWhisper">Modèle Whisper</label>
+              <select id="cfgWhisper"><option value="tiny">Tiny</option><option value="base">Base</option><option value="small">Small</option><option value="medium">Medium</option><option value="large-v3-turbo">Large v3 Turbo</option></select></div>
+            <div class="field"><label class="label" for="cfgWords">Mots par sous-titre</label>
+              <select id="cfgWords"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+            <div class="field"><label class="label" for="cfgZoomInterval">Durée d'un plan (s)</label>
+              <input type="number" id="cfgZoomInterval" class="mono-input" min="1.2" max="4.0" step="0.2" value="2.0" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label class="label" for="cfgVideoCodec">Codec VideoToolbox</label>
+              <select id="cfgVideoCodec"><option value="h264_videotoolbox">H.264</option><option value="hevc_videotoolbox">HEVC (H.265)</option></select></div>
+            <div class="row"><div><div class="row-title">Économie de mémoire (8 Go)</div><div class="row-sub">Whisper en base, threads limités</div></div><input type="checkbox" id="cfgLowMemory" /></div>
+          </div>
+          <div class="row"><div><div class="row-title">Accélération matérielle VideoToolbox</div><div class="row-sub">libx264 logiciel si désactivée</div></div><input type="checkbox" id="cfgHwAccel" checked /></div>
+          <div class="row"><span class="row-sub" id="cfgPathInfo">Configuration chiffrée</span><button class="btn btn-primary" onclick="saveConfiguration()">Enregistrer</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Inspecteur ============ -->
+  <aside class="inspector" id="inspectorPanel" aria-label="Inspecteur">
+    <div class="insp-section">
+      <div class="insp-head"><span>Sélection</span><span class="pill state-pill" id="inspectorWorkflowState" data-state="ready">Prêt</span></div>
+      <div class="grid-3">
+        <div class="field"><label class="label" for="inspStartSec">Début (s)</label><input type="number" id="inspStartSec" class="mono-input" min="0" step="0.1" value="0.0" onchange="onInspectorTrimInput()" /></div>
+        <div class="field"><label class="label" for="inspEndSec">Fin (s)</label><input type="number" id="inspEndSec" class="mono-input" min="0.5" step="0.1" value="60.0" onchange="onInspectorTrimInput()" /></div>
+        <div class="field"><label class="label">Durée</label><input type="text" id="inspDurationReadout" class="mono-input" value="0.0s" readonly /></div>
+      </div>
+    </div>
+
+    <div class="insp-section">
+      <div class="insp-head"><span>Recadrage 9:16</span><button class="btn btn-ghost" style="height:20px; padding:0 6px; font-size:11px;" onclick="resetCropFraming()">Réinitialiser</button></div>
+      <div class="field"><div class="label"><span>Position X</span><span class="val" id="cropPosXVal">50%</span></div>
+        <input type="range" id="cropPosX" min="0" max="100" step="1" value="50" oninput="updateLiveCropPreview()" />
+        <div class="grid-3">
+          <button class="btn btn-secondary" style="height:24px;" onclick="setSubjectHorizontalPreset(20)">Gauche</button>
+          <button class="btn btn-secondary" style="height:24px;" onclick="setSubjectHorizontalPreset(50)">Centre</button>
+          <button class="btn btn-secondary" style="height:24px;" onclick="setSubjectHorizontalPreset(80)">Droite</button>
+        </div></div>
+      <div class="field"><div class="label"><span>Position Y</span><span class="val" id="cropPosYVal">50%</span></div>
+        <input type="range" id="cropPosY" min="0" max="100" step="1" value="50" oninput="updateLiveCropPreview()" /></div>
+      <div class="field"><div class="label"><span>Zoom</span><span class="val" id="cropZoomVal">100%</span></div>
+        <input type="range" id="cropZoom" min="100" max="240" step="2" value="100" oninput="updateLiveCropPreview()" /></div>
+    </div>
+
+    <div class="insp-section">
+      <div class="insp-head"><span>Export</span></div>
+      <div class="grid-2">
+        <div class="field"><label class="label" for="exportResSelect">Résolution</label>
+          <select id="exportResSelect"><option value="1080x1920">1080×1920</option><option value="720x1280">720×1280</option></select></div>
+        <div class="field"><label class="label" for="exportFpsSelect">Images/s</label>
+          <select id="exportFpsSelect"><option value="60">60</option><option value="30">30</option><option value="24">24</option></select></div>
+      </div>
+      <div class="row"><div class="row-title">Incruster les sous-titres</div><input type="checkbox" id="exportBurnSubs" /></div>
+      <button class="btn btn-primary" id="btnExportSegment" onclick="triggerManualSegmentExport()" style="width:100%;">Exporter la sélection</button>
+    </div>
+
+    <div class="insp-section">
+      <div class="insp-head"><span>Montage automatique</span></div>
+      <div class="row"><div><div class="row-title">Durée supérieure à 1 minute</div><div class="row-sub">Accroche et jump-cuts</div></div>
+        <input type="checkbox" id="monetizationToggleA" checked onchange="syncMonetizationToggles(this.checked)" /></div>
+      <div class="row"><div><div class="row-title">Écran partagé 50/50</div><div class="row-sub" id="splitStatusText">Désactivé</div></div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-ghost" id="btnClearSplit" style="display:none;" onclick="clearNativeFiles('split')">Retirer</button>
+          <button class="btn btn-secondary" style="height:24px;" onclick="pickNativeFiles('split')">Choisir…</button>
+        </div></div>
+      <button class="btn btn-secondary" id="btnPrimaryRepurpose" onclick="triggerPipelineAFromEditor()" style="width:100%;">Lancer le montage automatique</button>
+    </div>
+
+    <div class="insp-section" style="border-bottom:0;">
+      <div class="insp-head"><span>Fichier</span></div>
+      <div class="insp-meta">
+        <div><span class="k">Nom</span><span class="mono" id="metaFilename" style="max-width:168px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</span></div>
+        <div><span class="k">Format</span><span class="mono" id="metaResolution">—</span></div>
+        <div><span class="k">Durée / poids</span><span class="mono" id="metaSpecs">—</span></div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-secondary" onclick="openActiveInSystemPlayer()">Ouvrir</button>
+        <button class="btn btn-secondary" onclick="revealActiveInFinder()">Afficher</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ============ Barre d'état ============ -->
+<footer class="statusbar">
+  <div class="status-left">
+    <span class="status-led" id="statusLed" data-state="ready"></span>
+    <span class="mono" id="statusStateBadge">[PRÊT]</span>
+    <span id="statusMessage" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:520px;">Prêt</span>
+  </div>
+  <div class="status-right">
+    <button class="btn btn-ghost" id="statusCancelBtn" onclick="cancelCurrentGeneration()" style="display:none; height:20px; font-size:11px; color:var(--err);">Annuler</button>
+    <div class="progress-track"><div class="progress-fill" id="statusProgressFill"></div></div>
+    <span class="mono" id="statusProgressPct" style="min-width:32px; text-align:right;">0%</span>
+  </div>
+</footer>
+
+<!-- ============ Dialogues ============ -->
+<div class="modal-backdrop" id="urlImportModal">
+  <div class="modal">
+    <div class="modal-title">Importer depuis une URL</div>
+    <div class="modal-msg">Collez un lien YouTube ou une vidéo directe. La source est téléchargée en MP4.</div>
+    <input type="text" id="urlImportInput" placeholder="https://www.youtube.com/watch?v=…" />
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeUrlImportModal()">Annuler</button>
+      <button class="btn btn-secondary" onclick="submitUrlForAutoRepurpose()">Montage automatique</button>
+      <button class="btn btn-primary" onclick="submitUrlImportToEditor()">Importer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="alertModal">
+  <div class="modal">
+    <div class="modal-title" id="alertModalTitle">Information</div>
+    <div class="modal-msg" id="alertModalMessage"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="alertSettingsBtn" style="display:none;" onclick="goToSettingsFromAlert()">Ouvrir les réglages</button>
+      <button class="btn btn-primary" onclick="closeAlertModal()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/api.js"></script>
+<script src="/static/sidebar.js"></script>
+<script src="/static/preview.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

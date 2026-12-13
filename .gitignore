@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+build/
+dist/
+*.app/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+workspace/
+assets/models/
+workspace/
+assets/models/

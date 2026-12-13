@@ -1,0 +1,114 @@
+/* ==========================================================================
+   AutoShorts Studio — thème (tokens, typographie, contrôles)
+   Palette macOS sobre, grille de 8 px, une seule couleur d'accent (#0A84FF).
+   ========================================================================== */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+
+  --bg-base: #161618;
+  --bg-raised: #1E1E21;
+  --bg-input: #131315;
+  --bg-hover: #26262A;
+  --bg-active: #2C2C30;
+  --border: #2C2C30;
+  --border-strong: #3A3A3F;
+
+  --text: #F2F2F7;
+  --text-2: #8E8E93;
+  --text-3: #636366;
+
+  --accent: #0A84FF;
+  --accent-hover: #3395FF;
+  --accent-press: #0071E3;
+  --accent-bg: rgba(10, 132, 255, 0.14);
+
+  --ok: #32D74B;
+  --err: #FF453A;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --ctl-h: 28px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg-base); color: var(--text);
+  font-family: var(--font-sans); font-size: 13px; line-height: 1.4;
+  user-select: none; -webkit-user-select: none;
+}
+
+.mono, .tnum { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+svg.ico {
+  width: 16px; height: 16px; flex-shrink: 0;
+  stroke: currentColor; stroke-width: 1.5; fill: none;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* --- Boutons : primaire (accent), secondaire (contour), discret (texte) --- */
+.btn {
+  appearance: none; font: inherit; font-size: 12px; font-weight: 500;
+  height: var(--ctl-h); padding: 0 12px; border-radius: var(--r-md);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; white-space: nowrap;
+  border: 1px solid transparent; background: transparent; color: var(--text);
+  transition: background-color .1s, border-color .1s, opacity .1s;
+}
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-primary:active:not(:disabled) { background: var(--accent-press); }
+.btn-secondary { border-color: var(--border-strong); background: var(--bg-raised); }
+.btn-secondary:hover:not(:disabled) { background: var(--bg-hover); }
+.btn-secondary:active:not(:disabled) { background: var(--bg-active); }
+.btn-ghost { color: var(--text-2); padding: 0 8px; }
+.btn-ghost:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+.btn-icon { width: var(--ctl-h); padding: 0; }
+
+/* --- Champs --- */
+input[type="text"], input[type="password"], input[type="number"], select, textarea {
+  width: 100%; height: var(--ctl-h); padding: 0 8px;
+  background: var(--bg-input); color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+  font: inherit; font-size: 12px; outline: none; user-select: text; -webkit-user-select: text;
+}
+textarea { height: auto; padding: 8px; line-height: 1.5; resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+input[readonly] { color: var(--text-2); }
+input[type="range"] { width: 100%; height: 16px; accent-color: var(--accent); cursor: pointer; }
+input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer; }
+.mono-input { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* --- Libellés, ligne de réglage --- */
+.label { font-size: 11px; color: var(--text-2); display: flex; justify-content: space-between; align-items: center; }
+.label .val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s1); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); min-height: var(--ctl-h); }
+.row-title { font-size: 12px; color: var(--text); }
+.row-sub { font-size: 11px; color: var(--text-2); }
+
+/* --- Pastilles d'état et de métadonnées (texte, pas de décor) --- */
+.pill {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+  font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums;
+  color: var(--text-2); white-space: nowrap;
+}
+.pill.monetizable { color: var(--ok); border-color: rgba(50, 215, 75, .35); }
+.state-pill[data-state="processing"] { color: var(--accent); border-color: var(--accent); }
+.state-pill[data-state="completed"] { color: var(--ok); border-color: rgba(50, 215, 75, .35); }
+.state-pill[data-state="failed"] { color: var(--err); border-color: rgba(255, 69, 58, .45); }
+
+/* --- Défilement discret --- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--bg-active); border-radius: 5px; border: 2px solid var(--bg-base); }
+::-webkit-scrollbar-track { background: transparent; }
